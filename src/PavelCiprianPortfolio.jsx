@@ -51,11 +51,32 @@ const CONTENT = {
     nav: { approach: "Approach", services: "Services", contact: "Contact" },
     hero: {
       eyebrow: "Web Developer",
+      roles: [
+        "Web Developer",
+        "Frontend Developer",
+        "Backend Developer",
+        "Full-Stack Developer",
+        "Software Developer",
+        "Programmer",
+        "JavaScript Developer",
+        "React Developer",
+        "UI/UX Designer",
+        "Web Designer",
+        "Freelance Developer",
+        "Website Builder",
+        "App Developer",
+        "Problem Solver",
+        "Code Enthusiast",
+      ],
       name: "Pavel Ciprian",
       tagline: "I design and build websites that work as hard as you do.",
     },
-    intro:
-      "I work with small businesses and independent brands that need a clear, fast, easy‑to‑maintain presence online. From the first sketch to the everyday upkeep, I handle the technical side so you don't have to.",
+    intro: {
+      short:
+        "I work with small businesses and independent brands that need a clear, fast, easy‑to‑maintain presence online. From the first sketch to the everyday upkeep, I handle the technical side so you don't have to.",
+      full:
+        "I work with small businesses and independent brands that need a clear, fast, easy‑to‑maintain presence online. From the first sketch to the everyday upkeep, I handle the technical side so you don't have to. No jargon, no bloated dashboards — just a site that loads fast, looks right on every screen, and keeps working while you focus on running your business.",
+    },
     approach: {
       eyebrow: "How it works",
       title: "A straightforward process",
@@ -127,11 +148,32 @@ const CONTENT = {
     nav: { approach: "Proces", services: "Servicii", contact: "Contact" },
     hero: {
       eyebrow: "Dezvoltator Web",
+      roles: [
+        "Dezvoltator Web",
+        "Dezvoltator Frontend",
+        "Dezvoltator Backend",
+        "Dezvoltator Full-Stack",
+        "Inginer Software",
+        "Programator",
+        "Dezvoltator JavaScript",
+        "Dezvoltator React",
+        "Designer UI/UX",
+        "Designer Web",
+        "Dezvoltator Freelance",
+        "Constructor de Site‑uri",
+        "Dezvoltator de Aplicații",
+        "Rezolvator de Probleme",
+        "Pasionat de Cod",
+      ],
       name: "Pavel Ciprian",
       tagline: "Proiectez și construiesc site‑uri care muncesc la fel de mult ca tine.",
     },
-    intro:
-      "Lucrez cu afaceri mici și branduri independente care au nevoie de o prezență online clară, rapidă și ușor de întreținut. De la prima schiță până la mentenanța zilnică, mă ocup eu de partea tehnică.",
+    intro: {
+      short:
+        "Lucrez cu afaceri mici și branduri independente care au nevoie de o prezență online clară, rapidă și ușor de întreținut. De la prima schiță până la mentenanța zilnică, mă ocup eu de partea tehnică.",
+      full:
+        "Lucrez cu afaceri mici și branduri independente care au nevoie de o prezență online clară, rapidă și ușor de întreținut. De la prima schiță până la mentenanța zilnică, mă ocup eu de partea tehnică. Fără termeni tehnici complicați, fără panouri de control greoaie — doar un site care se încarcă rapid, arată bine pe orice ecran și funcționează în continuare, cât timp tu te concentrezi pe afacerea ta.",
+    },
     approach: {
       eyebrow: "Cum lucrez",
       title: "Un proces simplu",
@@ -203,11 +245,32 @@ const CONTENT = {
     nav: { approach: "Процесс", services: "Услуги", contact: "Контакты" },
     hero: {
       eyebrow: "Веб‑разработчик",
+      roles: [
+        "Веб‑разработчик",
+        "Frontend‑разработчик",
+        "Backend‑разработчик",
+        "Full‑Stack разработчик",
+        "Программист",
+        "Разработчик ПО",
+        "JavaScript‑разработчик",
+        "React‑разработчик",
+        "UI/UX дизайнер",
+        "Веб‑дизайнер",
+        "Фриланс‑разработчик",
+        "Создатель сайтов",
+        "Разработчик приложений",
+        "Решатель задач",
+        "Энтузиаст кода",
+      ],
       name: "Pavel Ciprian",
       tagline: "Я проектирую и создаю сайты, которые работают так же усердно, как и вы.",
     },
-    intro:
-      "Я работаю с малым бизнесом и независимыми брендами, которым нужно понятное, быстрое и простое в обслуживании присутствие в интернете. От первого наброска до ежедневной поддержки — техническую часть я беру на себя.",
+    intro: {
+      short:
+        "Я работаю с малым бизнесом и независимыми брендами, которым нужно понятное, быстрое и простое в обслуживании присутствие в интернете. От первого наброска до ежедневной поддержки — техническую часть я беру на себя.",
+      full:
+        "Я работаю с малым бизнесом и независимыми брендами, которым нужно понятное, быстрое и простое в обслуживании присутствие в интернете. От первого наброска до ежедневной поддержки — техническую часть я беру на себя. Никакого лишнего жаргона и перегруженных панелей управления — только сайт, который быстро загружается, хорошо выглядит на любом экране и продолжает работать, пока вы занимаетесь своим делом.",
+    },
     approach: {
       eyebrow: "Как это работает",
       title: "Простой процесс",
@@ -323,6 +386,74 @@ function Reveal({ as: Tag = "div", className = "", delay = 0, children, ...rest 
     >
       {children}
     </Tag>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Typewriter role text: types out each phrase in `texts` one character at a
+// time (with a trailing "_" cursor that sits right after the last typed
+// character), holds the finished phrase for a beat, then deletes it
+// character by character before moving on to the next phrase — looping
+// forever. Restarts cleanly whenever the `texts` array itself changes
+// (e.g. on language switch).
+// ---------------------------------------------------------------------------
+
+function TypingRole({
+  texts,
+  typingSpeed = 65,
+  deletingSpeed = 35,
+  pauseTime = 1000,
+  className = "",
+}) {
+  const [textIndex, setTextIndex] = useState(0);
+  const [displayed, setDisplayed] = useState("");
+  const [phase, setPhase] = useState("typing"); // "typing" | "pausing" | "deleting"
+
+  // Reset the whole cycle whenever the phrase list changes (language switch).
+  useEffect(() => {
+    setTextIndex(0);
+    setDisplayed("");
+    setPhase("typing");
+  }, [texts]);
+
+  useEffect(() => {
+    if (!texts || texts.length === 0) return undefined;
+    const current = texts[textIndex % texts.length];
+    let timeout;
+
+    if (phase === "typing") {
+      if (displayed.length < current.length) {
+        timeout = setTimeout(() => {
+          setDisplayed(current.slice(0, displayed.length + 1));
+        }, typingSpeed);
+      } else {
+        timeout = setTimeout(() => setPhase("pausing"), pauseTime);
+      }
+    } else if (phase === "pausing") {
+      timeout = setTimeout(() => setPhase("deleting"), 0);
+    } else if (phase === "deleting") {
+      if (displayed.length > 0) {
+        timeout = setTimeout(() => {
+          setDisplayed(current.slice(0, displayed.length - 1));
+        }, deletingSpeed);
+      } else {
+        timeout = setTimeout(() => {
+          setTextIndex((i) => (i + 1) % texts.length);
+          setPhase("typing");
+        }, 250);
+      }
+    }
+
+    return () => clearTimeout(timeout);
+  }, [displayed, phase, textIndex, texts, typingSpeed, deletingSpeed, pauseTime]);
+
+  return (
+    <span className={`pc-typing ${className}`}>
+      <span className="pc-typing__text">{displayed}</span>
+      <span className="pc-typing__cursor" aria-hidden="true">
+        _
+      </span>
+    </span>
   );
 }
 
@@ -509,6 +640,30 @@ export default function PavelCiprianPortfolio() {
 
   const navHidden = useScrollDirection({ threshold: 80, minDelta: 6 });
 
+  // Forces the photo's height to match the height of the text column
+  // (eyebrow + name + tagline + intro) so the photo always ends exactly
+  // where the intro paragraph ends. Re-measures on resize, font load,
+  // and whenever the text content changes (e.g. language switch).
+  const heroTextRef = useRef(null);
+  const [photoHeight, setPhotoHeight] = useState(null);
+
+  useEffect(() => {
+    const el = heroTextRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+
+    const measure = () => setPhotoHeight(el.offsetHeight);
+    measure();
+
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener("resize", measure);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [lang]);
+
   useEffect(() => {
     try {
       window.localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
@@ -546,6 +701,7 @@ export default function PavelCiprianPortfolio() {
 
         .pc-site {
           --bg: #F3F4F6;
+          --bg-rgb: 243, 244, 246;
           --bg-soft: #EAEBF1;
           --ink: #12131A;
           --ink-soft: #5A5C66;
@@ -576,6 +732,7 @@ export default function PavelCiprianPortfolio() {
 
         .pc-site--dark {
           --bg: #0B0C10;
+          --bg-rgb: 11, 12, 16;
           --bg-soft: #15161D;
           --ink: #F3F4F6;
           --ink-soft: #9B9EAA;
@@ -794,16 +951,32 @@ export default function PavelCiprianPortfolio() {
           margin: 0 auto;
         }
 
+        .pc-hero__row {
+          display: flex;
+          align-items: flex-start;
+          gap: 48px;
+        }
+
+        .pc-hero__text {
+          flex: 1 1 auto;
+          min-width: 0;
+        }
+
+        /* Narrower than before, and given no aspect-ratio of its own —
+           its height is set inline (via JS, measuring .pc-hero__text) so
+           it always ends exactly where the intro paragraph ends. */
         .pc-photo {
           position: relative;
-          width: 100%;
-          aspect-ratio: 21 / 9;
+          flex: 0 0 34%;
+          width: 34%;
+          min-height: 260px;
           border-radius: var(--radius-lg);
           overflow: hidden;
           background:
             radial-gradient(circle at 8px 8px, rgba(255,255,255,0.12) 1px, transparent 1px) 0 0/24px 24px,
             linear-gradient(135deg, #12131A 0%, #202449 45%, var(--accent) 100%);
           animation: pc-photo-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+          transition: height 0.3s ease;
         }
 
         @keyframes pc-photo-in {
@@ -814,6 +987,25 @@ export default function PavelCiprianPortfolio() {
         /* REPLACE WITH YOUR PHOTO:
            swap this placeholder <div> for <img src="/your-photo.jpg" alt="Pavel Ciprian" />
            inside .pc-photo — the fade overlay below will keep working unchanged. */
+        /* Your photo: object-fit cover fills the fixed-size .pc-photo box
+           (which already has overflow:hidden + border-radius above) without
+           distorting the image, no matter its original aspect ratio. */
+        .pc-photo__img {
+          position: absolute;
+          top: 0;
+          left: 50%;
+          /* Height always matches the box exactly; width scales to keep
+             the photo's natural proportions. If that width ends up wider
+             than the box, translateX(-50%) keeps it centered so the
+             overflow is trimmed evenly off the left and right — never
+             favoring one side. */
+          height: 100%;
+          width: auto;
+          max-width: none;
+          transform: translateX(-50%);
+          display: block;
+        }
+
         .pc-photo__placeholder {
           position: absolute;
           inset: 0;
@@ -833,20 +1025,14 @@ export default function PavelCiprianPortfolio() {
         }
 
         /* the gradient-transparency effect: fully visible at top, dissolves
-           into the page background the further down you go */
+           into the page background toward the bottom of the (forced-height)
+           photo, so it always fades out right around where the intro ends */
         .pc-photo__fade {
           position: absolute;
           inset: 0;
-          background: linear-gradient(to bottom, rgba(243,244,246,0) 45%, var(--bg) 96%);
+          background: linear-gradient(to bottom, rgba(243,244,246,0) 55%, var(--bg) 98%);
           pointer-events: none;
           transition: background 0.4s ease;
-        }
-
-        .pc-hero__text {
-          position: absolute;
-          left: 5%;
-          top: 12%;
-          max-width: 90%;
         }
 
         .pc-eyebrow {
@@ -869,34 +1055,62 @@ export default function PavelCiprianPortfolio() {
           background: #fff;
         }
 
+        .pc-typing {
+          display: inline-flex;
+          align-items: baseline;
+        }
+
+        .pc-typing__cursor {
+          margin-left: 2px;
+          animation: pc-cursor-blink 1s step-end infinite;
+        }
+
+        @keyframes pc-cursor-blink {
+          0%, 49% {
+            opacity: 1;
+          }
+          50%, 100% {
+            opacity: 0;
+          }
+        }
+
         .pc-hero__name {
           font-family: var(--font-display);
           font-weight: 700;
-          font-size: clamp(34px, 7vw, 76px);
+          font-size: clamp(34px, 6vw, 68px);
           line-height: 1.02;
-          color: #fff;
+          color: var(--ink);
           margin: 0;
           letter-spacing: -0.01em;
         }
 
         .pc-hero__tagline {
           max-width: 640px;
-          margin: 26px auto 0;
-          text-align: center;
+          margin: 22px 0 0;
           font-size: clamp(16px, 2.2vw, 20px);
           line-height: 1.5;
           color: var(--ink-soft);
-          padding: 0 20px;
         }
 
         .pc-intro {
-          max-width: 720px;
-          margin: 26px auto 0;
-          text-align: center;
-          padding: 0 20px 10px;
+          max-width: 640px;
+          margin: 18px 0 0;
           font-size: clamp(15px, 1.8vw, 18px);
           line-height: 1.65;
           color: var(--ink-soft);
+        }
+
+        /* Two intro variants, only one shown at a time: the fuller text
+           reads fine in the wide desktop column, but on mobile — where
+           it's overlaid on the photo as a card — the shorter original
+           keeps the card compact. Toggled below in the mobile media
+           query. */
+        .pc-intro--full {
+          display: block;
+        }
+
+        .pc-intro--short {
+          display: none;
         }
 
         /* ---------------- Section shell ---------------- */
@@ -1286,18 +1500,126 @@ export default function PavelCiprianPortfolio() {
             padding-top: 90px;
           }
 
-          .pc-photo {
-            aspect-ratio: 4 / 5;
-            border-radius: var(--radius-md);
+          .pc-hero__row {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+            /* Shared distance used below: shortens the photo by this much
+               and shifts the copy card up by the same amount, so tweaking
+               one number keeps both changes in sync. */
+            --pc-shorten: 40px;
           }
 
+          /* .pc-hero__text has no box of its own here — it "disappears"
+             so its children (eyebrow, name, copy) become direct flex
+             items of .pc-hero__row, sitting alongside .pc-photo. That's
+             what lets us re-order eyebrow/name/photo/copy independently
+             below, instead of copy being stuck in the flow right after
+             the name. */
           .pc-hero__text {
-            top: 8%;
-            left: 6%;
+            display: contents;
+          }
+
+          .pc-eyebrow {
+            order: 1;
+          }
+
+          .pc-hero__name {
+            order: 2;
+            margin-bottom: 24px;
+          }
+
+          /* Side-by-side height-matching only makes sense with two
+             columns; below the breakpoint the photo goes back to owning
+             its own proportions instead of matching text height.
+             margin-bottom pulls the next item (the copy card) up over
+             the bottom --pc-shorten worth of the photo, so the photo
+             effectively reads as shorter without touching its own
+             aspect-ratio. */
+          .pc-photo {
+            order: 3;
+            flex: 0 0 auto;
+            width: 100%;
+            height: auto !important;
+            aspect-ratio: 4 / 5;
+            border-radius: var(--radius-md);
+            margin-bottom: calc(-1 * var(--pc-shorten));
+          }
+
+          /* The tagline + intro become a card that slides up over the
+             bottom of the photo. -18% is a percentage of width (the
+             basis percentages always use, even for margin-top), which
+             on a 4/5-ratio box works out to roughly the last 22% of its
+             height — so the card only claims the very bottom of the
+             photo, well past where .pc-photo__fade starts dissolving.
+             The extra "- var(--pc-shorten)" shifts it up that same fixed
+             distance again, to match the photo's shortened height.
+             Because it's a later flex item (order: 4) it paints above
+             the photo automatically. Its background is a soft
+             transparency gradient (not a solid fill) so it visually
+             blends into the photo's own fade instead of reading as a
+             hard-edged card. */
+          .pc-hero__copy {
+            order: 4;
+            position: relative;
+            z-index: 2;
+            margin-top: calc(-18% - var(--pc-shorten));
+            background: linear-gradient(
+              to bottom,
+              rgba(var(--bg-rgb), 0) 0%,
+              rgba(var(--bg-rgb), 0.75) 30%,
+              rgba(var(--bg-rgb), 0.97) 55%,
+              var(--bg) 75%
+            );
+            -webkit-backdrop-filter: blur(2px);
+            backdrop-filter: blur(2px);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            padding: 22px 20px 4px;
+          }
+
+          .pc-hero__tagline,
+          .pc-intro {
+            max-width: none;
+            color: var(--ink);
+          }
+
+          .pc-intro--full {
+            display: none;
+          }
+
+          .pc-intro--short {
+            display: block;
           }
 
           .pc-section {
             padding: 64px 18px;
+          }
+
+          /* Services only (not the 3-step "approach" grid) go 2-up on
+             mobile instead of stacking to a single column. */
+          .pc-cards {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+          }
+
+          .pc-card {
+            padding: 20px 16px;
+          }
+
+          .pc-card__icon {
+            width: 36px;
+            height: 36px;
+            margin-bottom: 14px;
+          }
+
+          .pc-card h3 {
+            font-size: 15.5px;
+          }
+
+          .pc-card p {
+            font-size: 13px;
+            line-height: 1.5;
           }
 
           .pc-footer__card {
@@ -1321,23 +1643,39 @@ export default function PavelCiprianPortfolio() {
 
       {/* Hero */}
       <header className="pc-hero">
-        <div className="pc-photo">
-          {/* REPLACE WITH YOUR PHOTO — see comment in the CSS above */}
-          <div className="pc-photo__placeholder">
-            <Camera size={26} strokeWidth={1.4} />
-            <span>Your photo goes here</span>
-          </div>
-
-          <div className="pc-hero__text">
-            <p className="pc-eyebrow">{t.hero.eyebrow}</p>
+        <div className="pc-hero__row">
+          <div className="pc-hero__text" ref={heroTextRef}>
+            <p className="pc-eyebrow pc-eyebrow--dark">
+              <TypingRole texts={t.hero.roles} />
+            </p>
             <h1 className="pc-hero__name">{t.hero.name}</h1>
+            <div className="pc-hero__copy">
+              <p className="pc-hero__tagline">{t.hero.tagline}</p>
+              <p className="pc-intro pc-intro--full">{t.intro.full}</p>
+              <p className="pc-intro pc-intro--short">{t.intro.short}</p>
+            </div>
           </div>
 
-          <div className="pc-photo__fade" aria-hidden="true" />
-        </div>
+          <div
+            className="pc-photo"
+            style={photoHeight ? { height: `${photoHeight}px` } : undefined}
+          >
+            {/* Drop your image at public/photo.jpg — Vercel serves anything
+                in /public from the site root, so "/photo.jpg" resolves
+                correctly both locally and once deployed. */}
+            <img
+              className="pc-photo__img"
+              src="/photo.png"
+              alt="Pavel Ciprian"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+                e.currentTarget.nextElementSibling.style.display = "flex";
+              }}
+            />
 
-        <p className="pc-hero__tagline">{t.hero.tagline}</p>
-        <p className="pc-intro">{t.intro}</p>
+            <div className="pc-photo__fade" aria-hidden="true" />
+          </div>
+        </div>
       </header>
 
       {/* Approach */}
