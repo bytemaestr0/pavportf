@@ -43,7 +43,7 @@ import {
 const CONTENT = {
   en: {
     langLabel: "EN",
-    nav: { approach: "Approach", services: "Services", contact: "Contact" },
+    nav: { approach: "Approach", projects: "Work", services: "Services", contact: "Contact" },
     hero: {
       eyebrow: "Web Developer",
       roles: [
@@ -93,6 +93,11 @@ const CONTENT = {
         },
       ],
     },
+    projects: {
+      eyebrow: "Previous work",
+      title: "Sites I've built",
+      visit: "Visit site",
+    },
     services: {
       eyebrow: "What I do",
       title: "Services",
@@ -140,7 +145,7 @@ const CONTENT = {
 
   ro: {
     langLabel: "RO",
-    nav: { approach: "Proces", services: "Servicii", contact: "Contact" },
+    nav: { approach: "Proces", projects: "Proiecte", services: "Servicii", contact: "Contact" },
     hero: {
       eyebrow: "Dezvoltator Web",
       roles: [
@@ -161,7 +166,7 @@ const CONTENT = {
         "Pasionat de Cod",
       ],
       name: "Pavel Ciprian",
-      tagline: "Proiectez și construiesc site‑uri care muncesc la fel de mult ca tine.",
+      tagline: "Proiectez și construiesc site‑uri care muncesc la fel de mult ca voi.",
     },
     intro: {
       short:
@@ -189,6 +194,11 @@ const CONTENT = {
           text: "După lansare, găzduirea, actualizările și micile modificări sunt rezolvate discret, în fundal.",
         },
       ],
+    },
+    projects: {
+      eyebrow: "Cum lucrez",
+      title: "Site‑uri realizate",
+      visit: "Vezi site‑ul",
     },
     services: {
       eyebrow: "Ce fac",
@@ -237,7 +247,7 @@ const CONTENT = {
 
   ru: {
     langLabel: "RU",
-    nav: { approach: "Процесс", services: "Услуги", contact: "Контакты" },
+    nav: { approach: "Процесс", projects: "Проекты", services: "Услуги", contact: "Контакты" },
     hero: {
       eyebrow: "Веб‑разработчик",
       roles: [
@@ -286,6 +296,11 @@ const CONTENT = {
           text: "После запуска хостинг, обновления и мелкие правки решаются незаметно, в фоновом режиме.",
         },
       ],
+    },
+    projects: {
+      eyebrow: "Как это работает",
+      title: "Реализованные сайты",
+      visit: "Перейти на сайт",
     },
     services: {
       eyebrow: "Чем я занимаюсь",
@@ -341,6 +356,33 @@ const ICONS = {
   domain: Globe,
   maintenance: Wrench,
 };
+
+// ---------------------------------------------------------------------------
+// Previous work — edit PROJECTS to add/remove sites (name + url only).
+// For each entry, drop as many screenshots as you want into
+// src/assets/projects/<folder>/ (any filenames, any count) — they're
+// picked up automatically and carouseled. `folder` below must match the
+// directory name exactly.
+// ---------------------------------------------------------------------------
+const PROJECTS = [
+  { folder: "example-site", name: "Example Site", url: "https://example.com" },
+  { folder: "cartier-imobil", name: "Cartier Imobil", url: "https://cartierimobil.vercel.app" }
+];
+
+// Eagerly import every image under src/assets/projects/**, grouped by
+// immediate parent folder, so new files/folders show up on rebuild with
+// zero further code changes.
+const PROJECT_IMAGE_MODULES = import.meta.glob(
+  "./assets/projects/*/*.{png,jpg,jpeg,webp,gif,svg}",
+  { eager: true, import: "default" }
+);
+
+function getProjectImages(folder) {
+  return Object.entries(PROJECT_IMAGE_MODULES)
+    .filter(([path]) => path.startsWith(`./assets/projects/${folder}/`))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, src]) => src);
+}
 
 const LANGS = ["en", "ro", "ru"];
 const THEME_KEY = "pc-theme";
@@ -474,6 +516,42 @@ function AnimatedLetters({ text, as: Tag = "span", className = "", ...rest }) {
         </span>
       ))}
     </Tag>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Project screenshot carousel — cycles through `images` one per second.
+// Renders nothing if the folder has no images; renders a static <img> if
+// there's exactly one.
+// ---------------------------------------------------------------------------
+
+function ProjectCarousel({ images, alt }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    setIndex(0);
+    if (images.length < 2) return undefined;
+    const id = setInterval(() => {
+      setIndex((i) => (i + 1) % images.length);
+    }, 2000);
+    return () => clearInterval(id);
+  }, [images]);
+
+  if (images.length === 0) return null;
+
+  return (
+    <>
+      {images.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={i === 0 ? alt : ""}
+          aria-hidden={i === 0 ? undefined : true}
+          className={`pc-project__image ${i === index ? "pc-project__image--active" : ""}`}
+          loading="lazy"
+        />
+      ))}
+    </>
   );
 }
 
@@ -692,7 +770,7 @@ export default function PavelCiprianPortfolio() {
           padding: 0;
           width: 100%;
           min-height: 100%;
-          background: #F3F4F6;
+          background: #0B0C10;
         }
 
         .pc-site {
@@ -1213,6 +1291,88 @@ export default function PavelCiprianPortfolio() {
           color: var(--ink-soft);
         }
 
+        /* ---------------- Previous work ---------------- */
+        .pc-projects {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 18px;
+        }
+
+        .pc-project {
+          display: flex;
+          flex-direction: column;
+          text-decoration: none;
+          color: inherit;
+        }
+
+        .pc-project__frame {
+          display: block;
+          position: relative;
+          border-radius: var(--radius-md);
+          overflow: hidden;
+          border: 1px solid var(--line);
+          background: var(--card);
+          aspect-ratio: 16 / 10;
+          transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .pc-project__image {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          opacity: 0;
+          transition: opacity 0.5s linear, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .pc-project__image--active {
+          opacity: 1;
+        }
+
+        .pc-project:hover .pc-project__frame {
+          transform: translateY(-6px);
+          border-color: var(--accent);
+          box-shadow: 0 16px 32px rgba(53, 82, 240, 0.12);
+        }
+
+        .pc-project:hover .pc-project__image {
+          transform: scale(1.05);
+        }
+
+        .pc-project__name {
+          margin-top: 14px;
+          font-family: var(--font-display);
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--ink);
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          text-decoration: underline;
+          text-decoration-color: var(--line);
+          text-underline-offset: 4px;
+          transition: color 0.3s ease, text-decoration-color 0.3s ease;
+        }
+
+        .pc-project:hover .pc-project__name {
+          color: var(--accent);
+          text-decoration-color: var(--accent);
+        }
+
+        .pc-project__arrow {
+          flex-shrink: 0;
+          opacity: 0;
+          transform: translate(-4px, 4px);
+          transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .pc-project:hover .pc-project__arrow {
+          opacity: 1;
+          transform: translate(0, 0);
+        }
+
         /* ---------------- Footer / contact ---------------- */
         .pc-footer {
           max-width: 1180px;
@@ -1325,7 +1485,7 @@ export default function PavelCiprianPortfolio() {
 
         /* ---------------- Mobile ---------------- */
         @media (max-width: 780px) {
-          .pc-steps, .pc-cards {
+          .pc-steps, .pc-cards, .pc-projects {
             grid-template-columns: 1fr;
           }
         }
@@ -1504,13 +1664,19 @@ export default function PavelCiprianPortfolio() {
 
           /* Services only (not the 3-step "approach" grid) go 2-up on
              mobile instead of stacking to a single column. */
-          .pc-cards {
+          .pc-cards,
+          .pc-projects {
             grid-template-columns: repeat(2, 1fr);
             gap: 12px;
           }
 
           .pc-card {
             padding: 20px 16px;
+          }
+
+          .pc-project__name {
+            font-size: 14px;
+            margin-top: 10px;
           }
 
           .pc-card__icon {
@@ -1591,6 +1757,45 @@ export default function PavelCiprianPortfolio() {
           ))}
         </div>
       </section>
+
+      {/* Previous work */}
+      {PROJECTS.length > 0 && (
+        <section id="projects" className="pc-section">
+          <Reveal className="pc-section__head">
+            <p className="pc-eyebrow pc-eyebrow--dark">
+              <AnimatedLetters key={lang} text={t.projects.eyebrow} />
+            </p>
+            <h2 className="pc-section__title">
+              <AnimatedLetters key={lang} text={t.projects.title} />
+            </h2>
+          </Reveal>
+
+          <div className="pc-projects">
+            {PROJECTS.map((project, i) => (
+              <Reveal
+                key={project.folder}
+                as="a"
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pc-project"
+                delay={(i % 3) * 90}
+              >
+                <span className="pc-project__frame">
+                  <ProjectCarousel
+                    images={getProjectImages(project.folder)}
+                    alt={project.name}
+                  />
+                </span>
+                <span className="pc-project__name">
+                  {project.name}
+                  <ArrowUpRight size={15} className="pc-project__arrow" />
+                </span>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Services */}
       <section id="services" className="pc-section">

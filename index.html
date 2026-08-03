@@ -3,8 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pavel-portoflio</title>
+    <title>P.C. Web — Pavel Ciprian</title>
+    <meta name="description" content="P.C. Web — Pavel Ciprian, web developer. I design and build websites that work as hard as you do." />
+
+    <!-- Social preview -->
+    <meta property="og:title" content="P.C. Web" />
+    <meta property="og:description" content="Pavel Ciprian — Web Developer." />
+    <meta property="og:image" content="/favicon.svg" />
+    <meta name="theme-color" content="#0B0C10" />
+
+    <!--
+      Inline, render-blocking theme bootstrap.
+      Runs before the CSS/React bundle loads, so the very first paint is
+      already the correct color (dark by default, or whatever the visitor
+      chose last time) instead of flashing the light --bg color for a beat.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem("pc-theme");
+          var dark =
+            saved === "dark" ||
+            (saved !== "light" &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.style.background = dark ? "#0B0C10" : "#F3F4F6";
+        } catch (e) {
+          document.documentElement.style.background = "#0B0C10";
+        }
+      })();
+    </script>
+
+    <style>
+      /* Fallback in case the inline script above doesn't run in time
+         (e.g. JS disabled): default to black instead of white. */
+      html, body, #root {
+        background: #0B0C10;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
