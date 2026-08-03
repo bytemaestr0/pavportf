@@ -7,7 +7,6 @@ import {
   Globe,
   Wrench,
   ArrowUpRight,
-  Camera,
   Sun,
   Moon,
   Menu,
@@ -20,14 +19,10 @@ import {
  * Single-file React component. Drop it into any React project
  * (Vite / CRA / Next "use client" page) and render <PavelCiprianPortfolio />.
  *
- * Replace the placeholder photo block (search "REPLACE WITH YOUR PHOTO")
- * with a real <img src="/your-photo.jpg" /> — the fade-to-transparent
- * effect will keep working automatically.
- *
  * Dark mode: a toggle lives in the floating nav (desktop) and inside the
  * mobile menu. The chosen theme is remembered in localStorage and falls
  * back to the visitor's OS-level preference on first visit. Language is
- * remembered in localStorage too, and falls back to "en" on first visit.
+ * remembered in localStorage too, and falls back to "ro" on first visit.
  *
  * Nav behavior: the floating nav slides up and out of view when the
  * visitor scrolls down, and slides back into view as soon as they
@@ -458,6 +453,31 @@ function TypingRole({
 }
 
 // ---------------------------------------------------------------------------
+// Animated letters — splits text into per-character spans and staggers
+// them in with a small rise + fade whenever the text changes (i.e. on
+// every language switch, since callers key/re-key this by `lang`).
+// Falls back to plain text for people with reduced-motion preferences
+// via the CSS below, which zeroes out the animation duration globally.
+// ---------------------------------------------------------------------------
+
+function AnimatedLetters({ text, as: Tag = "span", className = "", ...rest }) {
+  const chars = String(text).split("");
+  return (
+    <Tag className={`pc-anim-letters ${className}`} {...rest}>
+      {chars.map((ch, i) => (
+        <span
+          key={i}
+          className="pc-anim-letter"
+          style={{ animationDelay: `${i * 18}ms` }}
+        >
+          {ch === " " ? "\u00A0" : ch}
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Scroll direction hook.
 //
 // Tracks whether the page has been scrolled past a small threshold and
@@ -573,7 +593,7 @@ function FloatingNav({ lang, setLang, t, dark, setDark, hidden, mobileOpen, setM
         <nav className="pc-nav__pill pc-nav__links" aria-label="Primary">
           {links.map((l) => (
             <button key={l.id} onClick={() => scrollTo(l.id)}>
-              {l.label}
+              <AnimatedLetters key={lang} text={l.label} />
             </button>
           ))}
         </nav>
@@ -611,14 +631,14 @@ function FloatingNav({ lang, setLang, t, dark, setDark, hidden, mobileOpen, setM
 
 export default function PavelCiprianPortfolio() {
   const [lang, setLang] = useState(() => {
-    if (typeof window === "undefined") return "en";
+    if (typeof window === "undefined") return "ro";
     try {
       const saved = window.localStorage.getItem(LANG_KEY);
       if (saved && LANGS.includes(saved)) return saved;
     } catch (e) {
       // localStorage unavailable (e.g. private browsing) — fall through
     }
-    return "en";
+    return "ro";
   });
 
   const [dark, setDark] = useState(() => {
@@ -639,30 +659,6 @@ export default function PavelCiprianPortfolio() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navHidden = useScrollDirection({ threshold: 80, minDelta: 6 });
-
-  // Forces the photo's height to match the height of the text column
-  // (eyebrow + name + tagline + intro) so the photo always ends exactly
-  // where the intro paragraph ends. Re-measures on resize, font load,
-  // and whenever the text content changes (e.g. language switch).
-  const heroTextRef = useRef(null);
-  const [photoHeight, setPhotoHeight] = useState(null);
-
-  useEffect(() => {
-    const el = heroTextRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-
-    const measure = () => setPhotoHeight(el.offsetHeight);
-    measure();
-
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    window.addEventListener("resize", measure);
-
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [lang]);
 
   useEffect(() => {
     try {
@@ -713,8 +709,13 @@ export default function PavelCiprianPortfolio() {
           --nav-pill-border: rgba(220, 222, 230, 0.8);
           --nav-hover-bg: rgba(18, 19, 26, 0.1);
           --sheet-bg: rgba(255, 255, 255, 0.92);
-          --footer-bg: #12131A;
-          --footer-text: rgba(255, 255, 255, 0.65);
+          --dot-color: #C7C9D4;
+          --footer-bg: #EAEBF1;
+          --footer-text: rgba(18, 19, 26, 0.65);
+          --footer-title: #12131A;
+          --footer-cta-text: #ffffff;
+          --footer-dot: rgba(18, 19, 26, 0.08);
+          --footer-eyebrow: rgba(18, 19, 26, 0.55);
           --radius-lg: 20px;
           --radius-md: 14px;
           --radius-sm: 10px;
@@ -744,8 +745,13 @@ export default function PavelCiprianPortfolio() {
           --nav-pill-border: rgba(255, 255, 255, 0.1);
           --nav-hover-bg: rgba(255, 255, 255, 0.14);
           --sheet-bg: rgba(18, 19, 26, 0.92);
+          --dot-color: #3A3C48;
           --footer-bg: #000000;
           --footer-text: rgba(255, 255, 255, 0.6);
+          --footer-title: #ffffff;
+          --footer-cta-text: #ffffff;
+          --footer-dot: rgba(255, 255, 255, 0.06);
+          --footer-eyebrow: rgba(255, 255, 255, 0.55);
         }
 
         .pc-site *, .pc-site *::before, .pc-site *::after {
@@ -767,10 +773,16 @@ export default function PavelCiprianPortfolio() {
           inset: 0;
           pointer-events: none;
           z-index: 0;
-          background-image: radial-gradient(circle, var(--line) 1px, transparent 1px);
+          background-image: radial-gradient(circle, var(--dot-color) 1.4px, transparent 1.4px);
           background-size: 28px 28px;
-          opacity: 0.55;
-          transition: background-image 0.4s ease;
+          opacity: 0.9;
+          transition: background-image 0.4s ease, opacity 0.4s ease;
+          animation: pc-dots-drift 18s linear infinite;
+        }
+
+        @keyframes pc-dots-drift {
+          from { background-position: 0px 0px; }
+          to { background-position: 28px 28px; }
         }
 
         .pc-site > *:not(.pc-bg-grid) {
@@ -954,85 +966,44 @@ export default function PavelCiprianPortfolio() {
         .pc-hero__row {
           display: flex;
           align-items: flex-start;
-          gap: 48px;
         }
 
         .pc-hero__text {
           flex: 1 1 auto;
           min-width: 0;
+          max-width: 760px;
         }
 
-        /* Narrower than before, and given no aspect-ratio of its own —
-           its height is set inline (via JS, measuring .pc-hero__text) so
-           it always ends exactly where the intro paragraph ends. */
-        .pc-photo {
-          position: relative;
-          flex: 0 0 34%;
-          width: 34%;
-          min-height: 260px;
-          border-radius: var(--radius-lg);
-          overflow: hidden;
-          background:
-            radial-gradient(circle at 8px 8px, rgba(255,255,255,0.12) 1px, transparent 1px) 0 0/24px 24px,
-            linear-gradient(135deg, #12131A 0%, #202449 45%, var(--accent) 100%);
-          animation: pc-photo-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-          transition: height 0.3s ease;
+        /* Smooth cross-fade whenever the language changes: the whole
+           text block is re-keyed by the lang code on switch, which
+           remounts this wrapper and replays the fade-in below instead
+           of the text snapping instantly to the new copy. */
+        .pc-lang-fade {
+          animation: pc-lang-fade-in 0.45s ease both;
         }
 
-        @keyframes pc-photo-in {
-          from { opacity: 0; transform: scale(1.03); }
-          to { opacity: 1; transform: scale(1); }
+        @keyframes pc-lang-fade-in {
+          from { opacity: 0; transform: translateY(4px); }
+          to { opacity: 1; transform: translateY(0); }
         }
 
-        /* REPLACE WITH YOUR PHOTO:
-           swap this placeholder <div> for <img src="/your-photo.jpg" alt="Pavel Ciprian" />
-           inside .pc-photo — the fade overlay below will keep working unchanged. */
-        /* Your photo: object-fit cover fills the fixed-size .pc-photo box
-           (which already has overflow:hidden + border-radius above) without
-           distorting the image, no matter its original aspect ratio. */
-        .pc-photo__img {
-          position: absolute;
-          top: 0;
-          left: 50%;
-          /* Height always matches the box exactly; width scales to keep
-             the photo's natural proportions. If that width ends up wider
-             than the box, translateX(-50%) keeps it centered so the
-             overflow is trimmed evenly off the left and right — never
-             favoring one side. */
-          height: 100%;
-          width: auto;
-          max-width: none;
-          transform: translateX(-50%);
-          display: block;
+        /* Per-letter animation, used for short labels/headings that
+           change on language switch (nav links, language codes, hero
+           name/tagline, section titles, footer title). Each character
+           is its own inline-block span so it can animate independently;
+           the wrapper itself has no layout effect. */
+        .pc-anim-letters {
+          display: inline-block;
         }
 
-        .pc-photo__placeholder {
-          position: absolute;
-          inset: 0;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-          color: rgba(255, 255, 255, 0.55);
+        .pc-anim-letter {
+          display: inline-block;
+          animation: pc-letter-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        .pc-photo__placeholder span {
-          font-family: var(--font-mono);
-          font-size: 12px;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-        }
-
-        /* the gradient-transparency effect: fully visible at top, dissolves
-           into the page background toward the bottom of the (forced-height)
-           photo, so it always fades out right around where the intro ends */
-        .pc-photo__fade {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(to bottom, rgba(243,244,246,0) 55%, var(--bg) 98%);
-          pointer-events: none;
-          transition: background 0.4s ease;
+        @keyframes pc-letter-in {
+          from { opacity: 0; transform: translateY(60%) rotate(6deg); }
+          to { opacity: 1; transform: translateY(0) rotate(0deg); }
         }
 
         .pc-eyebrow {
@@ -1266,9 +1237,10 @@ export default function PavelCiprianPortfolio() {
           content: '';
           position: absolute;
           inset: 0;
-          background: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+          background: radial-gradient(circle, var(--footer-dot) 1px, transparent 1px);
           background-size: 22px 22px;
           opacity: 0.5;
+          transition: background 0.4s ease;
         }
 
         .pc-footer__card > * {
@@ -1276,7 +1248,8 @@ export default function PavelCiprianPortfolio() {
         }
 
         .pc-footer__eyebrow {
-          color: rgba(255,255,255,0.55);
+          color: var(--footer-eyebrow);
+          transition: color 0.4s ease;
         }
 
         .pc-footer__eyebrow::before {
@@ -1287,8 +1260,9 @@ export default function PavelCiprianPortfolio() {
           font-family: var(--font-display);
           font-weight: 700;
           font-size: clamp(26px, 4.5vw, 42px);
-          color: #fff;
+          color: var(--footer-title);
           margin: 10px 0 12px;
+          transition: color 0.4s ease;
         }
 
         .pc-footer__text {
@@ -1504,84 +1478,16 @@ export default function PavelCiprianPortfolio() {
             display: flex;
             flex-direction: column;
             align-items: stretch;
-            gap: 0;
-            /* Shared distance used below: shortens the photo by this much
-               and shifts the copy card up by the same amount, so tweaking
-               one number keeps both changes in sync. */
-            --pc-shorten: 40px;
-          }
-
-          /* .pc-hero__text has no box of its own here — it "disappears"
-             so its children (eyebrow, name, copy) become direct flex
-             items of .pc-hero__row, sitting alongside .pc-photo. That's
-             what lets us re-order eyebrow/name/photo/copy independently
-             below, instead of copy being stuck in the flow right after
-             the name. */
-          .pc-hero__text {
-            display: contents;
-          }
-
-          .pc-eyebrow {
-            order: 1;
           }
 
           .pc-hero__name {
-            order: 2;
             margin-bottom: 24px;
-          }
-
-          /* Side-by-side height-matching only makes sense with two
-             columns; below the breakpoint the photo goes back to owning
-             its own proportions instead of matching text height.
-             margin-bottom pulls the next item (the copy card) up over
-             the bottom --pc-shorten worth of the photo, so the photo
-             effectively reads as shorter without touching its own
-             aspect-ratio. */
-          .pc-photo {
-            order: 3;
-            flex: 0 0 auto;
-            width: 100%;
-            height: auto !important;
-            aspect-ratio: 4 / 5;
-            border-radius: var(--radius-md);
-            margin-bottom: calc(-1 * var(--pc-shorten));
-          }
-
-          /* The tagline + intro become a card that slides up over the
-             bottom of the photo. -18% is a percentage of width (the
-             basis percentages always use, even for margin-top), which
-             on a 4/5-ratio box works out to roughly the last 22% of its
-             height — so the card only claims the very bottom of the
-             photo, well past where .pc-photo__fade starts dissolving.
-             The extra "- var(--pc-shorten)" shifts it up that same fixed
-             distance again, to match the photo's shortened height.
-             Because it's a later flex item (order: 4) it paints above
-             the photo automatically. Its background is a soft
-             transparency gradient (not a solid fill) so it visually
-             blends into the photo's own fade instead of reading as a
-             hard-edged card. */
-          .pc-hero__copy {
-            order: 4;
-            position: relative;
-            z-index: 2;
-            margin-top: calc(-18% - var(--pc-shorten));
-            background: linear-gradient(
-              to bottom,
-              rgba(var(--bg-rgb), 0) 0%,
-              rgba(var(--bg-rgb), 0.75) 30%,
-              rgba(var(--bg-rgb), 0.97) 55%,
-              var(--bg) 75%
-            );
-            -webkit-backdrop-filter: blur(2px);
-            backdrop-filter: blur(2px);
-            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-            padding: 22px 20px 4px;
           }
 
           .pc-hero__tagline,
           .pc-intro {
             max-width: none;
-            color: var(--ink);
+            color: var(--ink-soft);
           }
 
           .pc-intro--full {
@@ -1644,36 +1550,22 @@ export default function PavelCiprianPortfolio() {
       {/* Hero */}
       <header className="pc-hero">
         <div className="pc-hero__row">
-          <div className="pc-hero__text" ref={heroTextRef}>
-            <p className="pc-eyebrow pc-eyebrow--dark">
-              <TypingRole texts={t.hero.roles} />
-            </p>
-            <h1 className="pc-hero__name">{t.hero.name}</h1>
-            <div className="pc-hero__copy">
-              <p className="pc-hero__tagline">{t.hero.tagline}</p>
-              <p className="pc-intro pc-intro--full">{t.intro.full}</p>
-              <p className="pc-intro pc-intro--short">{t.intro.short}</p>
+          <div className="pc-hero__text">
+            <div key={lang} className="pc-lang-fade">
+              <p className="pc-eyebrow pc-eyebrow--dark">
+                <TypingRole texts={t.hero.roles} />
+              </p>
+              <h1 className="pc-hero__name">
+                <AnimatedLetters key={lang} text={t.hero.name} />
+              </h1>
+              <div className="pc-hero__copy">
+                <p className="pc-hero__tagline">
+                  <AnimatedLetters key={lang} text={t.hero.tagline} />
+                </p>
+                <p className="pc-intro pc-intro--full">{t.intro.full}</p>
+                <p className="pc-intro pc-intro--short">{t.intro.short}</p>
+              </div>
             </div>
-          </div>
-
-          <div
-            className="pc-photo"
-            style={photoHeight ? { height: `${photoHeight}px` } : undefined}
-          >
-            {/* Drop your image at public/photo.jpg — Vercel serves anything
-                in /public from the site root, so "/photo.jpg" resolves
-                correctly both locally and once deployed. */}
-            <img
-              className="pc-photo__img"
-              src="/photo.png"
-              alt="Pavel Ciprian"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-                e.currentTarget.nextElementSibling.style.display = "flex";
-              }}
-            />
-
-            <div className="pc-photo__fade" aria-hidden="true" />
           </div>
         </div>
       </header>
@@ -1681,8 +1573,12 @@ export default function PavelCiprianPortfolio() {
       {/* Approach */}
       <section id="approach" className="pc-section">
         <Reveal className="pc-section__head">
-          <p className="pc-eyebrow pc-eyebrow--dark">{t.approach.eyebrow}</p>
-          <h2 className="pc-section__title">{t.approach.title}</h2>
+          <p className="pc-eyebrow pc-eyebrow--dark">
+            <AnimatedLetters key={lang} text={t.approach.eyebrow} />
+          </p>
+          <h2 className="pc-section__title">
+            <AnimatedLetters key={lang} text={t.approach.title} />
+          </h2>
         </Reveal>
 
         <div className="pc-steps">
@@ -1699,8 +1595,12 @@ export default function PavelCiprianPortfolio() {
       {/* Services */}
       <section id="services" className="pc-section">
         <Reveal className="pc-section__head">
-          <p className="pc-eyebrow pc-eyebrow--dark">{t.services.eyebrow}</p>
-          <h2 className="pc-section__title">{t.services.title}</h2>
+          <p className="pc-eyebrow pc-eyebrow--dark">
+            <AnimatedLetters key={lang} text={t.services.eyebrow} />
+          </p>
+          <h2 className="pc-section__title">
+            <AnimatedLetters key={lang} text={t.services.title} />
+          </h2>
         </Reveal>
 
         <div className="pc-cards">
@@ -1722,8 +1622,12 @@ export default function PavelCiprianPortfolio() {
       {/* Contact / footer */}
       <footer id="contact" className="pc-footer">
         <Reveal className="pc-footer__card">
-          <p className="pc-eyebrow pc-footer__eyebrow">{t.footer.eyebrow}</p>
-          <h2 className="pc-footer__title">{t.footer.title}</h2>
+          <p className="pc-eyebrow pc-footer__eyebrow">
+            <AnimatedLetters key={lang} text={t.footer.eyebrow} />
+          </p>
+          <h2 className="pc-footer__title">
+            <AnimatedLetters key={lang} text={t.footer.title} />
+          </h2>
           <p className="pc-footer__text">{t.footer.text}</p>
           <a className="pc-footer__cta" href="mailto:ciprianpaveldev@gmail.com">
             {t.footer.cta}
