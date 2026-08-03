@@ -365,8 +365,8 @@ const ICONS = {
 // directory name exactly.
 // ---------------------------------------------------------------------------
 const PROJECTS = [
-  { folder: "example-site", name: "Example Site", url: "https://example.com" },
-  { folder: "cartier-imobil", name: "Cartier Imobil", url: "https://cartierimobil.vercel.app" }
+  { folder: "cartier-imobil", name: "Cartier Imobil", url: "https://cartierimobil.vercel.app" },
+  { folder: "paradontal", name: "Paradontal", url: "https://paradontal.vercel.app" }
 ];
 
 // Eagerly import every image under src/assets/projects/**, grouped by
